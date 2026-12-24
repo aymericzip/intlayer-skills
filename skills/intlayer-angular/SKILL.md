@@ -108,3 +108,4 @@ The [Intlayer Compiler](references/compiler.md) can extract all your content key
 - [Angular Intlayer Exports](references/packages_angular-intlayer_exports.md)
 - [Intlayer Exports](references/packages_intlayer_exports.md)
 - [angular-intlayer usePathname](references/packages_angular-intlayer_usePathname.md)
+- [angular-intlayer useTrustedHTML](references/packages_angular-intlayer_useTrustedHTML.md)

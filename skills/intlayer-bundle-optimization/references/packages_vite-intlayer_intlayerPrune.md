@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite Plugin Documentation | vite-intlayer
 description: Vite plugin that tree-shakes unused dictionary fields from the production bundle to reduce bundle size.
@@ -42,8 +42,7 @@ author: aymericzip
 
 Enable pruning through your Intlayer config and the main plugin handles everything:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -67,8 +65,7 @@ export default defineConfig({
 
 If you are composing the plugin stack manually, `intlayerPrune` and `intlayerMinify` share a `PruneContext` object that must be created once and passed to both:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
@@ -104,7 +101,7 @@ When Vite processes a compiled dictionary JSON file, `intlayerPrune` intercepts 
 
 Two content shapes are supported:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Fields are pruned per-locale inside `translation`.
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. Fields are pruned per-locale inside `$t`.
 - **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. Fields are pruned at the top level.
 
 ### 3. Edge cases

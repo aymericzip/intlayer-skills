@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Visual Editor: Edit Content In Context"
 description: Discover how to use the Intlayer Editor to manage your multilingual website. Follow the steps in this online documentation to set up your project in a few minutes.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Add init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Add with option on CLI"
@@ -35,21 +38,23 @@ author: aymericzip
 
 # Intlayer Visual Editor Documentation
 
-<iframe title="Visual Editor + CMS for Your Web App: Intlayer Explained" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Visual Editor + Studio for Your Web App: Intlayer Explained" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 The Intlayer Visual Editor is a tool that will wrap your website to interact with your content declaration files using a visual editor.
 
-![Intlayer Visual Editor Interface](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.gif?raw=true)
+![Intlayer Visual Editor Interface](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
 The `intlayer-editor` package is based on Intlayer and is available for JavaScript applications, such as React (Create React App), Vite + React, and Next.js.
 
-## Visual editor vs CMS
+## Visual editor vs Studio
 
 The Intlayer Visual editor is a tool that allows you to manage your content in a visual editor for local dictionaries. Once a change is made, the content will be replaced in the code-base. That means that the application will be rebuilt and the page will be reloaded to display the new content.
 
-In contrast, the [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) is a tool that allows you to manage your content in a visual editor for distant dictionaries. Once a change is made, the content will **not** impact your code-base. And the website will automatically display the changed content.
+In contrast, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) is a tool that allows you to manage your content in a visual editor for distant dictionaries. Once a change is made, the content will **not** impact your code-base. And the website will automatically display the changed content.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+<StudioView page="editor" />
+
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 ## Integrate Intlayer into your application
 
@@ -85,7 +90,9 @@ The visual editor in an application that includes two things:
 
 ## Installation
 
-Once Intlayer is configured in your project, simply install `intlayer-editor` as a development dependency:
+Once Intlayer is configured in your project, run `npx intlayer init editor` to install `intlayer-editor` and enable the editor in your config.
+
+Or install `intlayer-editor` manually as a development dependency:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -122,7 +129,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... other configuration settings
-  editor: {
+  auth: {
     /**
      * Required
      * The URL of the application.
@@ -130,6 +137,8 @@ const config: IntlayerConfig = {
      * Example: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Optional
      * Default as `true`. If `false`, the editor is inactive and cannot be accessed.
@@ -147,7 +156,7 @@ const config: IntlayerConfig = {
      * Default as "http://localhost:8000"
      * The URL of the editor server.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -174,7 +183,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Note that you should run your application in parallel.** The application URL should match the one you set in the editor configuration (`applicationURL`).
+   > **Note that you should run your application in parallel.** The application URL should match the one you set in the configuration (`auth.applicationURL`).
 
    > **Note the command is reexported by the `intlayer` package. You can use `npx intlayer editor start` instead.**
 
@@ -228,19 +237,19 @@ If you encounter any issues with the visual editor, check the following:
 
 - The [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#editor-configuration) configuration are correctly set in your Intlayer configuration file.
   - Required fields:
-    - The application URL should match the one you set in the editor configuration (`applicationURL`).
+    - The application URL should match the one you set in the configuration (`auth.applicationURL`).
 
-- The visual editor use an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows the CMS url as `frame-ancestors` (`http://localhost:8000` by default). Check the editor console for any error.
+- The visual editor use an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows Studio url as `frame-ancestors` (`http://localhost:8000` by default). Check the editor console for any error.
 
 ## Frequently Asked Questions
 
 <FAQ>
 
-<Question title="What is the difference between the visual editor and the CMS?">
+<Question title="What is the difference between the visual editor and Studio?">
 
-The visual editor edits local dictionaries and writes the change back into your code base, so it goes through your usual review and deployment. The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) edits remote dictionaries, which change on the running site without a deployment. The editor suits content owned by developers; the CMS suits content owned by a marketing team.
+The visual editor edits local dictionaries and writes the change back into your code base, so it goes through your usual review and deployment. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) edits remote dictionaries, which change on the running site without a deployment. The editor suits content owned by developers; Studio suits content owned by a marketing team.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Question>
 <Question title="How much does i18n add to my bundle size?">
@@ -309,28 +318,30 @@ Yes, that is the intent. The change lands in the content declaration file in you
 </Question>
 <Question title="The editor shows a blank page or refuses to load my site. What should I check?">
 
-The editor displays your application in an iframe, so your Content Security Policy has to allow the editor origin as `frame-ancestors`, which is `http://localhost:8000` by default. Also confirm that the `applicationURL` in your editor configuration matches the URL your app is actually served from. The editor console reports both failures.
+The editor displays your application in an iframe, so your Content Security Policy has to allow the editor origin as `frame-ancestors`, which is `http://localhost:8000` by default. Also confirm that the `auth.applicationURL` in your editor configuration matches the URL your app is actually served from. The editor console reports both failures.
+
+Your application also needs the `@intlayer/editor` package to communicate with the editor. It is an optional dependency of the framework packages (`react-intlayer`, `vue-intlayer`…), installed by default. If you install without optional dependencies (e.g. `npm install --omit=optional`), add it yourself: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Can I use the visual editor in production?">
 
-It is designed for development and staging, where a rebuild after an edit is acceptable. For editing content on a live site without a deployment, use the [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) and its remote dictionaries instead.
+It is designed for development and staging, where a rebuild after an edit is acceptable. For editing content on a live site without a deployment, use [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) and its remote dictionaries instead.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Question>
 <Question title="What is the cost of the visual editor? Is it overkill if I don't need it?">
 
 The Intlayer visual editor has **zero cost** on your application if it is not set up. The extra logic is only loaded if explicitly enabled and needed.
 
-If enabled, the cost is extremely light (+5 KB, dynamically loaded only when activated) because the main logic is handled by the server editor on [app.intlayer.org](https://app.intlayer.org) or via the `intlayer-editor` package. If you only need a simple translation setup without visual editing, Intlayer adds no overhead to your app.
+If enabled, the cost is extremely light (+5 KB, dynamically loaded only when activated) because the main logic is handled by the server editor on [studio.intlayer.org](https://studio.intlayer.org) or via the `intlayer-editor` package. If you only need a simple translation setup without visual editing, Intlayer adds no overhead to your app.
 
 </Question>
 <Question title="Is the visual editor free?">
 
-Yes. The visual editor is part of the open source project, under the Apache 2.0 license, commercial use included. Only the hosted [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) is a paid service, and it can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
+Yes. The visual editor is part of the open source project, under the Apache 2.0 license, commercial use included. Only the hosted [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) is a paid service, and it can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 
 </Question>

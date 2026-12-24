@@ -107,7 +107,7 @@ Some framework APIs need the content as a value, for example a TanStack Start ro
 
 ```tsx
 loader: async ({ params }) => ({
-  content: await getIntlayerAsync("admin-metadata", params.locale),
+  content: await getIntlayer("admin-metadata", params.locale),
 }),
 head: ({ loaderData }) => ({
   meta: [{ title: loaderData?.content.title }],
@@ -121,3 +121,8 @@ The analyzer cannot follow `loaderData`, so this dictionary stays whole and the 
 - [Bundle Optimization](references/concept_bundle-optimization.md)
 - [Select](references/concept_content_select.md)
 - [Configuration](references/concept_configuration.md)
+
+### Packages
+
+- [vite-intlayer intlayerMinify](references/packages_vite-intlayer_intlayerMinify.md)
+- [vite-intlayer intlayerPrune](references/packages_vite-intlayer_intlayerPrune.md)

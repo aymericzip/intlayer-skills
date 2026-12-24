@@ -16,6 +16,8 @@ metadata:
 
 Define rich and dynamic content using Intlayer functions. Use the reference below for each node type.
 
+Where content files live (`.content.*` files, library message files such as `messages/{{locale}}.json`) is set by the `content` rules of `intlayer.config.ts`: see [Content rules](references/concept_content-rules.md). Message files in a library format hold only what that library can read.
+
 ## Translation (`t`)
 
 Define multilingual content mapped to locales.
@@ -30,6 +32,19 @@ const content = t({
   fr: "Bonjour",
   es: "Hola",
 });
+```
+
+Avoid using `t()` when the content is identical across locales or does not need internationalization:
+
+```typescript
+// Avoid
+myKey: t({
+  en: "Intlayer",
+  fr: "Intlayer",
+});
+
+// Prefer
+myKey: "Intlayer";
 ```
 
 Find locales to declare in config file. Supported configuration files:
@@ -214,6 +229,12 @@ const publishStatus = select({
 
 ### Choosing a node by discriminant
 
+Avoid using syntax like `myLabel={isLoggedIn ? content.welcome : content.goodbye}`.
+Prefer using `cond` instead, like `myLabel={content.welcomeGoodbye(isLoggedIn)}`.
+
+Avoid using syntax like `content[myKey]`.
+Prefer using `select` instead, like `content.selectContent(myKey)`.
+
 | Discriminant             | Node       |
 | ------------------------ | ---------- |
 | A count (grammar)        | `plural()` |
@@ -300,10 +321,11 @@ import {
   enu,
   file,
   gender,
-  insert,
   html,
+  insert,
   md,
   nest,
+  plural,
   select,
   t,
   type Dictionary,
@@ -313,7 +335,7 @@ const content = {
   key: "test",
   title: "Test component content",
   description:
-    "Content declarations for the Test component, including examples of plurals, conditions, gender-specific messages, string-based selections, dynamic insertions, markdown, file-based content and nested dictionaries used for demonstration and testing purposes.",
+    "Content declarations for the Test component, including examples of plurals, conditions, gender-specific messages, string-based selections, dynamic insertions, markdown, html, file-based content and nested dictionaries used for demonstration and testing purposes.",
   content: {
     baseContent: "Intlayer", // Content that no need to be i18n
     welcomeMessage: t({
@@ -348,6 +370,50 @@ const content = {
       published: "my content when the status is published",
       fallback: "my content for any other status", // Optional but avoid undefined type
     }),
+    myMultilingualSelect: select({
+      pending: t({
+        en: "Pending approval",
+        fr: "En attente d’approbation",
+        es: "Pendiente de aprobación",
+      }),
+      approved: t({
+        en: "Approved",
+        fr: "Approuvé",
+        es: "Aprobado",
+      }),
+      rejected: t({
+        en: "Rejected",
+        fr: "Rejeté",
+        es: "Rechazado",
+      }),
+      fallback: t({
+        en: "Unknown status",
+        fr: "Statut inconnu",
+        es: "Estado desconocido",
+      }),
+    }),
+    myPlural: plural({
+      zero: "No items",
+      one: "{{count}} item",
+      other: "{{count}} items",
+    }),
+    myMultilingualPlural: t({
+      en: plural({
+        zero: "No books",
+        one: "{{count}} book",
+        other: "{{count}} books",
+      }),
+      fr: plural({
+        zero: "Aucun livre",
+        one: "{{count}} livre",
+        other: "{{count}} livres",
+      }),
+      es: plural({
+        zero: "Ningún libro",
+        one: "{{count}} libro",
+        other: "{{count}} libros",
+      }),
+    }),
     myInsertion: insert(
       "Hello, my name is {{name}} and I am {{age}} years old!"
     ),
@@ -363,6 +429,7 @@ const content = {
     subContent: {
       contentNumber: 0,
       contentString: "string",
+      contentBoolean: true,
     },
     fullNested: nest("code"),
     // References a specific nested value:
@@ -397,7 +464,7 @@ const content = {
       },
     },
   },
-  tags: ["test", "test page"],
+  tags: ["test", "test page", "select", "plural"],
 } satisfies Dictionary;
 
 export default content;
@@ -414,7 +481,7 @@ Dictionary<{ title: string; description?: string }>; // Generic describing conte
 Core Metadata
 
 - key: The identifier for the dictionary (e.g., `about-page-meta`). AI can ensure consistent naming conventions.
-- title: A human-readable name for identification in the CMS or editor.
+- title: A human-readable name for identification in Studio or editor.
 - description: Provides context for the dictionary. AI uses this to understand the purpose and generate better translations or content.
 - tags: Categorization strings (e.g., `metadata`, `SEO`) to help organize and filter dictionaries.
 
@@ -428,7 +495,7 @@ Behaviorals Settings
 
 - priority: A numeric value used to resolve conflicts during merge of dictionaries under a same key.
 - importMode: Defines how content is loaded (`static`, `dynamic`, or `fetch`). AI can recommend the best mode based on performance needs.
-- location: Controls CMS synchronization (`hybrid`, `remote`, `local`). AI can manage where the source of truth resides.
+- location: Controls Studio synchronization (`hybrid`, `remote`, `local`). AI can manage where the source of truth resides.
 - schema: string that use zod schema declared in config file to validate data
 
 ## References
@@ -451,6 +518,7 @@ Behaviorals Settings
 - [Nesting](references/concept_content_nesting.md)
 - [File](references/concept_content_file.md)
 - [Function Fetching](references/concept_content_function-fetching.md)
+- [Schema](references/concept_content_schema.md)
 
 ### Packages
 

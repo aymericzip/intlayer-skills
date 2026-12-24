@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Variants: A/B Tests and Alternative Content"
 description: "Declare named content alternatives with Intlayer variants for A/B tests, seasonal banners, feature flags or user-specific copy."
@@ -10,7 +10,7 @@ keywords:
   - Feature Flags
   - Dynamic Content
   - Dynamic Records
-  - CMS
+  - Studio
   - Intlayer
   - Internationalization
 slugs:
@@ -18,21 +18,27 @@ slugs:
   - concept
   - variants
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "The second argument of every read hook can be a function returning the locale or the selector"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Document chunk sharing and server-rendered loading of variants"
   - version: 9.4.0
     date: 2026-08-22
     changes: "Update to Next.js >= 9.4.0 architecture"
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Release of the variants feature"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` now accepts a string or an object, the former `meta` / dynamic records are declared as object variants"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "A variant declares only the keys it overrides; undeclared variants fall back to the default entry"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Providers accept an ambient `variant` prop; selectors accept an ordered preference chain"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "A variant declares only the keys it overrides; undeclared variants fall back to the default entry"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` now accepts a string or an object, the former `meta` / dynamic records are declared as object variants"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Release of the variants feature"
 author: aymericzip
 ---
 
@@ -43,7 +49,7 @@ A **variant** is a set of content files that share the same dictionary `key` but
 The `variant` value can take **two forms**:
 
 - **A string**: a single named alternative (A/B tests, seasonal banners, feature flags).
-- **An object**: a structured discriminator addressed by a set of fields (CMS records, user-specific copy, any content keyed by an opaque ID). The whole object is the identity: the selector must provide an **equal** object to resolve the entry.
+- **An object**: a structured discriminator addressed by a set of fields (Studio records, user-specific copy, any content keyed by an opaque ID). The whole object is the identity: the selector must provide an **equal** object to resolve the entry.
 
 > The object form replaces the former `meta` field. Anywhere you previously wrote `meta: { id, … }`, write `variant: { id, … }`, and select it with `{ variant: { id, … } }`.
 
@@ -279,9 +285,115 @@ const content = useIntlayer("hero-banner", {
 });
 ```
 
+### Reactive selector
+
+The second argument can also be a function returning the locale or the selector. Every package takes the same argument: `useIntlayer(key, localeOrSelector)`, where `localeOrSelector` is a value or a function.
+
+React, Preact and Next.js run the component again on each render, so a plain object is enough. Vue, Svelte, Angular, Solid and Lit run the component setup once: pass a function, and the content follows the state it reads.
+
+<Tabs group="framework">
+  <Tab label="Vue" value="vue">
+    ```vue fileName="Hero.vue"
+    <script setup lang="ts">
+    import { ref } from "vue";
+    import { useIntlayer } from "vue-intlayer";
+
+    const variant = ref("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant: variant.value }));
+    </script>
+
+    <template>
+      <h1>{{ hero.headline }}</h1>
+    </template>
+    ```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+    ```svelte fileName="Hero.svelte"
+    <script lang="ts">
+    import { useIntlayer } from "svelte-intlayer";
+
+    let variant = $state("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant }));
+    </script>
+
+    <h1>{$hero.headline}</h1>
+    ```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+    ```typescript fileName="hero.component.ts"
+    import { Component, signal } from "@angular/core";
+    import { useIntlayer } from "angular-intlayer";
+
+    @Component({
+      selector: "app-hero",
+      template: `<h1>{{ hero().headline }}</h1>`,
+    })
+    export class HeroComponent {
+      variant = signal("default");
+      hero = useIntlayer("hero-banner", () => ({ variant: this.variant() }));
+    }
+    ```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+    ```tsx fileName="Hero.tsx"
+    import { createSignal } from "solid-js";
+    import { useIntlayer } from "solid-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = createSignal("default");
+      const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Lit" value="lit">
+    ```typescript fileName="hero-banner.ts"
+    import { html, LitElement } from "lit";
+    import { customElement, state } from "lit/decorators.js";
+    import { useIntlayer } from "lit-intlayer";
+
+    @customElement("hero-banner")
+    export class HeroBanner extends LitElement {
+      @state() private variant = "default";
+
+      private hero = useIntlayer("hero-banner", () => ({
+        variant: this.variant,
+      })).observe(this);
+
+      override render() {
+        return html`<h1>${this.hero.headline}</h1>`;
+      }
+    }
+    ```
+
+  </Tab>
+  <Tab label="React" value="react">
+    ```tsx fileName="Hero.tsx"
+    import { useState } from "react";
+    import { useIntlayer } from "react-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = useState("default");
+      // Runs on each render: a plain object is enough
+      const hero = useIntlayer("hero-banner", { variant });
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+</Tabs>
+
+Lit calls the function before each update of the host, vanilla JS on each read. Vue also accepts a ref.
+
 ## Object (structured) variants
 
-An object variant addresses content by an arbitrary set of key-value pairs declared in the `variant` field, making it possible to model CMS records, user-specific copy, or any content whose key is an opaque ID. The **whole object** is the identity: the selector must provide an equal object for the entry to resolve.
+An object variant addresses content by an arbitrary set of key-value pairs declared in the `variant` field, making it possible to model Studio records, user-specific copy, or any content whose key is an opaque ID. The **whole object** is the identity: the selector must provide an equal object for the entry to resolve.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -710,9 +822,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) for details on `static`, `dynamic`, and `fetch` modes.
+In `dynamic` mode, each variant ships as its own chunk per locale, and variants with equal content (such as `variant: ["school1", "school2"]`) share one. A variant the key does not declare loads its `default` chunk. On a server-rendered page, the variants the page read arrive with it, see [load optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/load_optimization.md).
 
-- [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
+See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) for details on `static`, `dynamic`, and `fetch` modes.
 
 ## Typical use-cases
 
